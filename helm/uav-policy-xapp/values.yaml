@@ -1,0 +1,127 @@
+# Default values for uav-policy-xapp Helm chart
+
+image:
+  registry: ghcr.io
+  repository: thc1006/uav-policy-xapp
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# xApp configuration
+xapp:
+  name: uav-policy-xapp
+  namespace: ricxapp
+
+# RMR configuration
+rmr:
+  dataPort: 4560
+  routePort: 4561
+  maxMessageSize: 2072
+  numWorkers: 1
+
+# HTTP API configuration (optional, for debugging)
+http:
+  enabled: true
+  port: 5000
+
+# Policy engine parameters
+policy:
+  maxHistory: 1000
+  overloadedThreshold: 0.8
+  hysteresisDb: 3.0
+  minPrbQuota: 5
+  maxPrbQuota: 100
+
+# RIC Control parameters
+controls:
+  ricControlRetry: 3
+  ricControlTimeoutMs: 1000
+
+# Logging configuration
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Resource limits
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 200m
+    memory: 256Mi
+
+# Health check configuration
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 5000
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 5000
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Service configuration
+service:
+  type: ClusterIP
+  http:
+    port: 5000
+    targetPort: 5000
+  rmr:
+    dataPort: 4560
+    routePort: 4561
+
+# Service account
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Pod annotations
+podAnnotations: {}
+
+# Pod security context
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+# Container security context
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity: {}
+
+# Environment variables
+env:
+  - name: LOG_LEVEL
+    value: "INFO"
+  - name: FAKE_SDL
+    value: "false"
+  - name: RMR_RTG_SVC
+    value: "service-ricplt-rtmgr-rmr.ricplt:4561"
+  - name: RMR_SEED_RT
+    value: "/opt/ric/config/router.txt"

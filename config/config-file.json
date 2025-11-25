@@ -1,0 +1,60 @@
+{
+  "xapp_name": "uav-policy-xapp",
+  "version": "0.1.0",
+  "containers": [
+    {
+      "name": "uav-policy-xapp",
+      "image": {
+        "registry": "ghcr.io",
+        "name": "thc1006/uav-policy-xapp",
+        "tag": "0.1.0"
+      },
+      "command": ["uav-policy-xapp-rmr"]
+    }
+  ],
+  "messaging": {
+    "ports": [
+      {
+        "name": "rmr-data",
+        "container": "uav-policy-xapp",
+        "port": 4560,
+        "rxMessages": ["RIC_INDICATION"],
+        "txMessages": ["RIC_CONTROL_REQ"],
+        "policies": [],
+        "description": "RMR data port for E2 indications and control"
+      },
+      {
+        "name": "rmr-route",
+        "container": "uav-policy-xapp",
+        "port": 4561,
+        "description": "RMR route port for dynamic routing"
+      }
+    ]
+  },
+  "rmr": {
+    "protPort": "tcp:4560",
+    "maxSize": 2072,
+    "numWorkers": 1,
+    "txMessages": ["RIC_CONTROL_REQ"],
+    "rxMessages": ["RIC_INDICATION"],
+    "policies": []
+  },
+  "policy": {
+    "max_history": 1000,
+    "overloaded_threshold": 0.8,
+    "hysteresis_db": 3.0,
+    "min_prb_quota": 5,
+    "max_prb_quota": 100
+  },
+  "controls": {
+    "ric_control_retry": 3,
+    "ric_control_timeout_ms": 1000
+  },
+  "metrics": {
+    "url": "/metrics",
+    "namespace": "ricxapp"
+  },
+  "logging": {
+    "level": "INFO"
+  }
+}

@@ -1,0 +1,18 @@
+apiVersion: v2
+name: uav-policy-xapp
+description: UAV Resource Allocation Policy xApp for O-RAN Near-RT RIC
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - oran
+  - xapp
+  - uav
+  - policy
+  - resource-allocation
+home: https://github.com/thc1006/uav-policy-xapp
+sources:
+  - https://github.com/thc1006/uav-policy-xapp
+maintainers:
+  - name: O-RAN Research Team
+    email: thc1006@example.com

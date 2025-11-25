@@ -1,0 +1,42 @@
+{{- if .Values.http.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "uav-policy-xapp.fullname" . }}-http
+  namespace: {{ .Values.xapp.namespace }}
+  labels:
+    {{- include "uav-policy-xapp.labels" . | nindent 4 }}
+    service-type: http
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  - port: {{ .Values.service.http.port }}
+    targetPort: http
+    protocol: TCP
+    name: http
+  selector:
+    {{- include "uav-policy-xapp.selectorLabels" . | nindent 4 }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "uav-policy-xapp.fullname" . }}-rmr
+  namespace: {{ .Values.xapp.namespace }}
+  labels:
+    {{- include "uav-policy-xapp.labels" . | nindent 4 }}
+    service-type: rmr
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  - port: {{ .Values.service.rmr.dataPort }}
+    targetPort: rmr-data
+    protocol: TCP
+    name: rmr-data
+  - port: {{ .Values.service.rmr.routePort }}
+    targetPort: rmr-route
+    protocol: TCP
+    name: rmr-route
+  selector:
+    {{- include "uav-policy-xapp.selectorLabels" . | nindent 4 }}

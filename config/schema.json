@@ -1,0 +1,213 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://oran.org/xapp/uav-policy-xapp/config-schema.json",
+  "title": "UAV Policy xApp Configuration Schema",
+  "description": "Schema for UAV resource allocation policy xApp configuration",
+  "type": "object",
+  "properties": {
+    "xapp_name": {
+      "type": "string",
+      "description": "Name of the xApp"
+    },
+    "version": {
+      "type": "string",
+      "description": "xApp version"
+    },
+    "containers": {
+      "type": "array",
+      "description": "Container configurations",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "registry": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": ["registry", "name", "tag"]
+          },
+          "command": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["name", "image"]
+      }
+    },
+    "messaging": {
+      "type": "object",
+      "description": "Messaging configuration",
+      "properties": {
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "container": {
+                "type": "string"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65535
+              },
+              "rxMessages": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "txMessages": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "policies": {
+                "type": "array"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": ["name", "container", "port"]
+          }
+        }
+      }
+    },
+    "rmr": {
+      "type": "object",
+      "description": "RMR configuration",
+      "properties": {
+        "protPort": {
+          "type": "string",
+          "description": "RMR protocol and port (e.g., tcp:4560)"
+        },
+        "maxSize": {
+          "type": "integer",
+          "description": "Maximum message size in bytes",
+          "minimum": 1024
+        },
+        "numWorkers": {
+          "type": "integer",
+          "description": "Number of RMR worker threads",
+          "minimum": 1
+        },
+        "txMessages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rxMessages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "policies": {
+          "type": "array"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "description": "Policy engine configuration",
+      "properties": {
+        "max_history": {
+          "type": "integer",
+          "description": "Maximum number of decisions to keep in history",
+          "minimum": 100,
+          "default": 1000
+        },
+        "overloaded_threshold": {
+          "type": "number",
+          "description": "PRB utilization threshold for cell overload detection",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 0.8
+        },
+        "hysteresis_db": {
+          "type": "number",
+          "description": "Handover hysteresis in dB",
+          "minimum": 0.0,
+          "maximum": 10.0,
+          "default": 3.0
+        },
+        "min_prb_quota": {
+          "type": "integer",
+          "description": "Minimum PRB quota allocation",
+          "minimum": 1,
+          "default": 5
+        },
+        "max_prb_quota": {
+          "type": "integer",
+          "description": "Maximum PRB quota allocation",
+          "minimum": 1,
+          "maximum": 273,
+          "default": 100
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "description": "Control message configuration",
+      "properties": {
+        "ric_control_retry": {
+          "type": "integer",
+          "description": "Number of retries for RIC control messages",
+          "minimum": 0,
+          "default": 3
+        },
+        "ric_control_timeout_ms": {
+          "type": "integer",
+          "description": "Timeout for RIC control messages in milliseconds",
+          "minimum": 100,
+          "default": 1000
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Metrics configuration",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Metrics endpoint URL"
+        },
+        "namespace": {
+          "type": "string",
+          "description": "Metrics namespace"
+        }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "description": "Logging configuration",
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+          "default": "INFO"
+        }
+      }
+    }
+  },
+  "required": ["xapp_name", "version", "containers", "messaging", "rmr"]
+}

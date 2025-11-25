@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "uav-policy-xapp.fullname" . }}-config
+  namespace: {{ .Values.xapp.namespace }}
+  labels:
+    {{- include "uav-policy-xapp.labels" . | nindent 4 }}
+data:
+  config-file.json: |
+    {
+      "xapp_name": "{{ .Values.xapp.name }}",
+      "version": "{{ .Chart.AppVersion }}",
+      "containers": [
+        {
+          "name": "{{ .Values.xapp.name }}",
+          "image": {
+            "registry": "{{ .Values.image.registry }}",
+            "name": "{{ .Values.image.repository }}",
+            "tag": "{{ .Values.image.tag | default .Chart.AppVersion }}"
+          },
+          "command": ["uav-policy-xapp-rmr"]
+        }
+      ],
+      "messaging": {
+        "ports": [
+          {
+            "name": "rmr-data",
+            "container": "{{ .Values.xapp.name }}",
+            "port": {{ .Values.rmr.dataPort }},
+            "rxMessages": ["RIC_INDICATION"],
+            "txMessages": ["RIC_CONTROL_REQ"],
+            "policies": [],
+            "description": "RMR data port for E2 indications and control"
+          },
+          {
+            "name": "rmr-route",
+            "container": "{{ .Values.xapp.name }}",
+            "port": {{ .Values.rmr.routePort }},
+            "description": "RMR route port for dynamic routing"
+          }
+        ]
+      },
+      "rmr": {
+        "protPort": "tcp:{{ .Values.rmr.dataPort }}",
+        "maxSize": {{ .Values.rmr.maxMessageSize }},
+        "numWorkers": {{ .Values.rmr.numWorkers }},
+        "txMessages": ["RIC_CONTROL_REQ"],
+        "rxMessages": ["RIC_INDICATION"],
+        "policies": []
+      },
+      "policy": {
+        "max_history": {{ .Values.policy.maxHistory }},
+        "overloaded_threshold": {{ .Values.policy.overloadedThreshold }},
+        "hysteresis_db": {{ .Values.policy.hysteresisDb }},
+        "min_prb_quota": {{ .Values.policy.minPrbQuota }},
+        "max_prb_quota": {{ .Values.policy.maxPrbQuota }}
+      },
+      "controls": {
+        "ric_control_retry": {{ .Values.controls.ricControlRetry }},
+        "ric_control_timeout_ms": {{ .Values.controls.ricControlTimeoutMs }}
+      },
+      "metrics": {
+        "url": "/metrics",
+        "namespace": "ricxapp"
+      },
+      "logging": {
+        "level": "{{ .Values.logging.level }}"
+      }
+    }
+  router.txt: |
+    # RMR Routing Table for UAV Policy xApp
+    newrt|start
+    rte|12050|{{ include "uav-policy-xapp.fullname" . }}-rmr.{{ .Values.xapp.namespace }}:{{ .Values.rmr.dataPort }}
+    rte|12040|e2term:4560
+    newrt|end
